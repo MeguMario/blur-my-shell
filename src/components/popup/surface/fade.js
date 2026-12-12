@@ -2,6 +2,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { has_style_class } from '../actors.js';
 
+function contains_actor(ancestor, actor) {
+    for (let current = actor; current; current = current.get_parent()) {
+        if (current === ancestor)
+            return true;
+    }
+
+    return false;
+}
+
 export const PopupBlurSurfaceFade = class PopupBlurSurfaceFade {
     constructor(target, root_actor, parent) {
         this.target = target;
@@ -12,16 +21,19 @@ export const PopupBlurSurfaceFade = class PopupBlurSurfaceFade {
     get_opacity() {
         let opacity = 255;
         const visited = new WeakSet();
+        const root_opacity_is_inherited = contains_actor(this.root_actor, this.parent);
 
         for (let actor = this.target; actor && actor !== this.parent; actor = actor.get_parent())
             opacity = this.apply_actor_opacity(opacity, actor, visited);
-        opacity = this.apply_actor_opacity(opacity, this.root_actor, visited);
+        if (!root_opacity_is_inherited)
+            opacity = this.apply_actor_opacity(opacity, this.root_actor, visited);
 
         // the blur shares the parent, so a transparent parent hides it already, and the magnifier
         // shows the UI through a clone while keeping it transparent
         const parent_opacity = this.parent.get_paint_opacity();
         if (parent_opacity > 0) {
-            [this.target, this.root_actor].forEach(actor => {
+            const actors = root_opacity_is_inherited ? [this.target] : [this.target, this.root_actor];
+            actors.forEach(actor => {
                 const paint_opacity = this.get_paint_opacity(actor);
                 if (paint_opacity !== null)
                     opacity = Math.min(opacity, Math.round(paint_opacity * 255 / parent_opacity));
