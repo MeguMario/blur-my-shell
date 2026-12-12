@@ -390,6 +390,11 @@
             <default>true</default>
             <summary>Boolean, whether to override the background or not</summary>
         </key>
+        <!-- CONTRAST PANEL -->
+        <key type="b" name="contrast-panel">
+            <default>false</default>
+            <summary>Whether to use contrasted styling for panel elements</summary>
+        </key>
         <!-- STYLE PANEL -->
         <key type="i" name="style-panel">
             <default>4</default>

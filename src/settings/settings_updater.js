@@ -261,12 +261,22 @@ function migrate_overview_component_style(preferences) {
     overview.STYLE_COMPONENTS = [3, 0, 1, 2, 3][style] ?? 3;
 }
 
+function migrate_panel_contrast(preferences) {
+    const panel = preferences.panel;
+    if (panel.settings.get_user_value('contrast-panel') !== null)
+        return;
+
+    panel.CONTRAST_PANEL = panel.STYLE_PANEL === 2;
+}
+
 export function update_from_old_settings(gsettings) {
     const preferences = new Settings(KEYS, gsettings);
     const old_version = preferences.settings.get_int('settings-version');
 
-    if (old_version === CURRENT_SETTINGS_VERSION)
+    if (old_version === CURRENT_SETTINGS_VERSION) {
         migrate_overview_component_style(preferences);
+        migrate_panel_contrast(preferences);
+    }
 
     if (old_version >= CURRENT_SETTINGS_VERSION)
         return;
@@ -363,6 +373,7 @@ export function update_from_old_settings(gsettings) {
             [2, 2, 0, 1, 2][old_folder_style] ?? 2;
         preferences.panel.STYLE_PANEL =
             [3, 0, 1, 2, 3][preferences.panel.STYLE_PANEL] ?? 3;
+        migrate_panel_contrast(preferences);
         preferences.dash_to_dock.STYLE_DASH_TO_DOCK =
             [2, 0, 1, 2][preferences.dash_to_dock.STYLE_DASH_TO_DOCK] ?? 2;
         preferences.popup.STYLE_POPUP =
