@@ -60,6 +60,10 @@ export function connect_component_settings(extension) {
         overview,
         () => overview.update_components_classname()
     ));
+    connect(settings.overview, 'OVERRIDE_OVERVIEW_COMPONENT_STYLE', when_enabled(
+        overview,
+        () => overview.update_components_classname()
+    ));
     connect(settings.overview, 'WORKSPACE_CORNER_RADIUS', when_enabled(
         overview,
         () => overview.update_workspace_backgrounds()
@@ -73,6 +77,10 @@ export function connect_component_settings(extension) {
         ))
     );
     connect(settings.appfolder, 'STYLE_DIALOGS', when_enabled(
+        appfolder,
+        () => appfolder.blur_appfolders()
+    ));
+    connect(settings.appfolder, 'OVERRIDE_BACKGROUND', when_enabled(
         appfolder,
         () => appfolder.blur_appfolders()
     ));
